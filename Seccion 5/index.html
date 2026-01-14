@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="stylesheet" href="main.css">
+    <title>Listado de utiles</title>
+</head>
+<body>
+    <div class="container">
+    <div id="lista-compras">
+        <!-- <h1>{{header ? header: 'Bienvenido'}}</h1> -->
+         <div class="header">
+            <h1>{{ header.toLocaleUpperCase() }}</h1>
+            <button v-if="estado === 'default'" class="btn btn-primary" @click="cambiarEstado('edit')">Agregar</button>
+            <button v-else class="btn-cancel" @click="cambiarEstado('default')">Cancelar</button>
+         </div>
+         <div v-if=" estado === 'edit'">
+            <input type="text" placeholder="Agregar nuevo" v-model="newUtil" @keyup.enter="guardarElemento">
+            <p>{{cantidadCarcteres}}/200</p>
+            <button class="btn btn-primary" :disabled="newUtil.length === 0" @click="guardarElemento">Guardar</button>
+         </div>
+         <ul>
+            <li v-for="ele in listaReversa" :class="{tachado: ele.comprado}" @click="cambiarEstadoCompra(ele)">{{ ele.util  }}</li>
+         </ul>
+         <p v-if="utiles.length ===0">No existen elementos en la lista</p>
+    </div>
+</div>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script>
+    const { createApp } = Vue;
+
+        createApp({
+            data() {
+                return {
+                    header: 'Listado de utiles',
+                    newUtil: '',
+                    estado: 'default',
+                    utiles: [
+                        {
+                            util: '10 cuadernosa',
+                            comprado: true
+                        },
+                        {
+                            util: '15 lapices',
+                            comprado: true
+                        },
+                        {
+                            util: '5 cajas de colores',
+                            comprado: false
+                        }
+                    ]
+                }
+            },
+            computed:{
+                listaReversa: function(){
+                    return this.utiles.slice(0).reverse();
+                }
+            },
+            methods: {
+                guardarElemento: function(){
+                    this.utiles.push({
+                        util: this.newUtil,
+                        comprado: false
+                    });
+                    this.newUtil= '';
+                },
+                cambiarEstado: function(newEstado){
+                    this.estado = newEstado;
+                    this.newUtil = '';
+                },
+                cambiarEstadoCompra(util){
+                    util.comprado= !util.comprado;
+                }
+            }
+        }).mount('#lista-compras');
+    </script>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+    
+</body>
+</html>
